@@ -14,18 +14,26 @@ app = FastAPI(
 )
 
 # Project paths
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL_DIR = os.path.join(BASE_DIR, "models\Final_model")
+PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__))
+    )
+)
+
+MODEL_DIR = os.path.join(PROJECT_ROOT, "models", "Final_model")
 
 # Load trained model and supporting files
-model = joblib.load(os.path.join(MODEL_DIR, "best_model.pkl"))
-threshold = joblib.load(
-    os.path.join(MODEL_DIR, "classification_threshold.pkl")
+model = joblib.load(
+    os.path.join(MODEL_DIR, "best_model.pkl")
 )
+
+threshold = float(joblib.load(
+    os.path.join(MODEL_DIR, "classification_threshold.pkl")
+))
+
 selected_features = joblib.load(
     os.path.join(MODEL_DIR, "selected_features.pkl")
 )
-
 
 # Input schema
 class AccountData(BaseModel):
@@ -39,24 +47,39 @@ class AccountData(BaseModel):
     geo_dispersion_km: float
 
 
-# Home endpoint
+# 1. Home endpoint
 @app.get("/")
 def home():
     return {
-        "message": "Unauthorized Credential Sharing Detection API is running"
+        "message": "Unauthorized Credential Sharing Detection API is running",
+        "status": "success"
     }
 
 
-# Health endpoint
+# 2. Health endpoint
 @app.get("/health")
 def health():
     return {
         "status": "healthy",
-        "model_loaded": model is not None
+        "model_loaded": model is not None,
+        "features_loaded": selected_features is not None
     }
 
 
-# Prediction endpoint
+# 3. Model information endpoint
+@app.get("/model-info")
+def model_info():
+    return {
+        "model_name": "Tuned Logistic Regression",
+        "model_version": "1.0",
+        "model_type": "Logistic Regression",
+        "classification_threshold": threshold,
+        "number_of_features": len(selected_features),
+        "selected_features": selected_features
+    }
+
+
+# 4. Prediction endpoint
 @app.post("/predict")
 def predict(data: AccountData):
 
@@ -65,7 +88,9 @@ def predict(data: AccountData):
         columns=selected_features
     )
 
-    probability = float(model.predict_proba(input_data)[0][1])
+    probability = float(
+        model.predict_proba(input_data)[0][1]
+    )
 
     prediction = int(probability >= threshold)
 
