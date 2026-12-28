@@ -6,20 +6,30 @@ __pycache__/
 # Virtual environments
 venv/
 .venv/
-env/
 backend/venv/
 
-# Secrets
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 
-# Jupyter
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE settings
+.vscode/
+.idea/
+
+# Jupyter checkpoints
 .ipynb_checkpoints/
 
-# IDE
-.vscode/
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
 
-# System files
+# OS files
 .DS_Store
 Thumbs.db

@@ -5,6 +5,15 @@ import pandas as pd
 
 from fastapi import FastAPI
 from pydantic import BaseModel
+from app.database import engine, Base
+from app.models.user import User
+from app.routers.auth import router as auth_router
+from app.models.password_reset import PasswordResetToken
+
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
 
 # Initialize FastAPI
 app = FastAPI(
@@ -12,6 +21,10 @@ app = FastAPI(
     description="API for detecting unauthorized credential sharing using Machine Learning",
     version="1.0"
 )
+
+
+# Include authentication router
+app.include_router(auth_router)
 
 # Project paths
 PROJECT_ROOT = os.path.dirname(
