@@ -21,3 +21,16 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(
 
 if not JWT_SECRET_KEY:
     raise ValueError("JWT_SECRET_KEY is missing from .env")
+
+
+# Gmail SMTP Configuration
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USERNAME = os.getenv("SMTP_USERNAME")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
+EMAIL_FROM = os.getenv("EMAIL_FROM")
+
+# Password Reset Configuration
+RESET_CODE_EXPIRE_MINUTES = int(
+    os.getenv("RESET_CODE_EXPIRE_MINUTES", "15")
+)

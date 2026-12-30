@@ -47,3 +47,13 @@ class ResetPasswordRequest(BaseModel):
         min_length=8,
         max_length=128
     )
+
+
+class VerifyResetCodeRequest(BaseModel):
+    email: EmailStr
+    verification_code: str = Field(
+        ...,
+        min_length=6,
+        max_length=6,
+        pattern=r"^[0-9]{6}$"
+    )

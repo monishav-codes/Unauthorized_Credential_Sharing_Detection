@@ -21,4 +21,29 @@ class PasswordResetToken(Base):
 
     is_used = Column(Boolean, default=False, nullable=False)
 
+    is_verified = Column(Boolean, default=False, nullable=False)
+
+    attempt_count = Column(Integer, default=0, nullable=False)
+
+    # Password reset authorization details
+    reset_token_hash = Column(
+        String(64),
+        unique=True,
+        nullable=True
+    )
+
+    reset_token_expires_at = Column(
+        DateTime,
+        nullable=True
+    )
+
+    reset_token_used = Column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
     created_at = Column(DateTime, server_default=func.now())
+    
+
+    
