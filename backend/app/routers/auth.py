@@ -1,10 +1,10 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from app.utils.dependencies import get_current_user
 from sqlalchemy.orm import Session
 
 from datetime import datetime, timedelta, timezone
-import jwt
+
 import secrets
 import hashlib
 import hmac
@@ -31,8 +31,7 @@ from app.utils.security import (
 )
 
 from app.config import (
-    JWT_SECRET_KEY,
-    JWT_ALGORITHM,
+    
     RESET_CODE_EXPIRE_MINUTES
 )
 
@@ -44,58 +43,10 @@ router = APIRouter(
     tags=["Authentication"]
 )
 
-security = HTTPBearer()
+
 
 MAX_RESET_ATTEMPTS = 5
 RESET_AUTH_TOKEN_EXPIRE_MINUTES = 10
-
-
-# Get currently logged-in user
-def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    db: Session = Depends(get_db)
-):
-    token = credentials.credentials
-
-    try:
-        payload = jwt.decode(
-            token,
-            JWT_SECRET_KEY,
-            algorithms=[JWT_ALGORITHM]
-        )
-
-        email = payload.get("sub")
-
-        if email is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid authentication token"
-            )
-
-    except jwt.InvalidTokenError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token"
-        )
-
-    user = db.query(User).filter(
-        User.email == email
-    ).first()
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found"
-        )
-
-    if not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Account is inactive"
-        )
-
-    return user
-
 
 # 1. User Registration
 @router.post(

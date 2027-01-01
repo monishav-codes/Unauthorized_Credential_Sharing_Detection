@@ -4,7 +4,8 @@ from app.database import engine, Base
 from app.models.user import User
 from app.routers.auth import router as auth_router
 from app.models.password_reset import PasswordResetToken
-
+from app.routers.users import router as users_router
+from app.models.prediction_history import PredictionHistory
 
 from app.services.prediction_service import (
     model,
@@ -29,7 +30,7 @@ app = FastAPI(
 # Include authentication router
 app.include_router(auth_router)
 app.include_router(prediction_router)
-
+app.include_router(users_router)
 
 # 1. Home endpoint
 @app.get("/")
@@ -61,4 +62,5 @@ def model_info():
         "number_of_features": len(selected_features),
         "selected_features": selected_features
     }
+
 

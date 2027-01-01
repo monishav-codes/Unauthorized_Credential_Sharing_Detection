@@ -1,6 +1,6 @@
 
 from pydantic import BaseModel, EmailStr, Field
-
+from typing import Literal
 
 # User registration schema
 class UserRegister(BaseModel):
@@ -21,12 +21,28 @@ class UserLogin(BaseModel):
 
 # User response schema
 class UserResponse(BaseModel):
-    id: str
+    id: int
     full_name: str
     email: EmailStr
     role: str
     is_active: bool
 
+# Update user profile schema
+class UserUpdate(BaseModel):
+    full_name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100
+    )
+    email: EmailStr | None = None
+
+# Update user role schema (Admin only)
+class UserRoleUpdate(BaseModel):
+    role: Literal["admin", "analyst", "user"]
+
+# Update user account status schema (Admin only)
+class UserStatusUpdate(BaseModel):
+    is_active: bool
 
 # Token response schema
 class TokenResponse(BaseModel):
